@@ -1,0 +1,706 @@
+/* All styling for the Animator app. Its code only attaches class names. */
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 100%; height: 100%; overflow: hidden; }
+
+/* ── Layout: two columns ─────────────────────────────────────────────────── */
+
+.app {
+  display: flex;
+  width: 100vw;
+  height: 100vh;
+  background: #1a1a2e;
+  color: #d4c5a0;
+  font-family: system-ui, sans-serif;
+  font-size: 14px;
+}
+
+/* Left column: the code editor. */
+.code-col {
+  width: 42%;
+  min-width: 320px;
+  max-width: 720px;
+  flex-shrink: 0;
+  display: flex;
+  border-right: 1px solid #3a3a5e;
+  background: #0f0f1e;
+}
+
+/* The code column stays in the DOM when collapsed, so CodeMirror keeps its
+   state; hiding it gives the right column the full width. */
+.app.code-hidden .code-col { display: none; }
+
+/* A small emoji button (the code pane's collapse toggle, and the playback
+   controls once they exist). */
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #2a2a4a;
+  color: #d4c5a0;
+  border: 1px solid #4a4a8a;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1;
+  padding: 5px 8px;
+}
+.icon-btn:hover { background: #3a3a5e; }
+
+/* ── Code panel (left column) ───────────────────────────────────────────── */
+
+.code-panel {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.code-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  background: #1a1a3e;
+  border-bottom: 1px solid #3a3a5e;
+}
+.code-title {
+  color: #e8d8b0;
+  font-family: 'Georgia', serif;
+  font-size: 16px;
+  letter-spacing: 1px;
+}
+
+/* Wrapper holding the editor. */
+.code-editor-wrap {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  display: flex;
+}
+/* CodeMirror mount node: grows to fill the panel. */
+.code-editor {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+  background: #0d0d1a;
+}
+.code-editor .cm-editor { width: 100%; height: 100%; }
+
+/* Collapsible reference of the built-ins available to draw functions. */
+.reference {
+  margin: 8px 14px 0;
+  border: 1px solid #3a3a5e;
+  border-radius: 4px;
+  background: #0d0d1a;
+  overflow: hidden;
+}
+.reference-summary {
+  padding: 6px 12px;
+  cursor: pointer;
+  color: #b8a888;
+  font-family: monospace;
+  font-size: 12px;
+  user-select: none;
+}
+.reference-summary:hover { color: #e8d8b0; }
+.reference-body {
+  padding: 4px 12px 10px;
+  border-top: 1px solid #3a3a5e;
+}
+.reference-group { margin-top: 8px; }
+.reference-group-title {
+  color: #8a8aca;
+  font-family: monospace;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 4px;
+}
+.reference-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  padding: 1px 0;
+}
+.reference-sig {
+  color: #89ddff;
+  font-family: monospace;
+  font-size: 12px;
+  white-space: pre;
+}
+.reference-desc { color: #6a7a8a; font-size: 11px; }
+
+/* ── Animation area (right column) ──────────────────────────────────────── */
+
+.canvas-area {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #0a0a14;
+  container-type: size;
+}
+
+/* The interpreter's List(Path) (or its error), shown as text before the
+   animation pane is built. */
+.output {
+  align-self: stretch;
+  margin: 0;
+  padding: 16px;
+  overflow: auto;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #cfe3ff;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+/* Leave room for the reveal button, which only overlays this pane while the
+   code column is hidden. */
+.app.code-hidden .output { padding-top: 48px; }
+
+/* Button that reveals the code column again when it is hidden. */
+.reveal-code {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 10;
+}
+
+/* Top-right actions (Home / Shield Defense / Restore defaults). */
+.top-right-btns {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 10;
+  display: flex;
+  gap: 8px;
+}
+
+/* Full-page mode chooser shown on first load (and when returning Home). */
+.home-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background:
+    radial-gradient(ellipse at 25% 15%, #2a2a48 0%, transparent 50%),
+    radial-gradient(ellipse at 85% 85%, #1a2a38 0%, transparent 45%),
+    #1a1a2e;
+}
+.home-card {
+  width: min(560px, 100%);
+  padding: 36px 32px 32px;
+  border: 1px solid #3a3a5e;
+  border-radius: 12px;
+  background: rgba(15, 15, 30, 0.94);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+}
+.home-title {
+  color: #e8d8b0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 42px;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  margin-bottom: 8px;
+}
+.home-subtitle {
+  color: #9ab0d0;
+  font-size: 15px;
+  margin-bottom: 28px;
+}
+.home-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.home-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  width: 100%;
+  padding: 16px 18px;
+  border: 1px solid #4a4a8a;
+  border-radius: 8px;
+  background: #1a1a3e;
+  color: #d4c5a0;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.home-btn:hover {
+  background: #2a2a55;
+  border-color: #7a7aba;
+}
+.home-btn-game {
+  border-color: #5a7a6a;
+  background: #1a2a28;
+}
+.home-btn-game:hover {
+  background: #243834;
+  border-color: #7aba9a;
+}
+.home-btn-title {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 20px;
+  color: #e8d8b0;
+}
+.home-btn-desc {
+  font-size: 13px;
+  color: #9ab0d0;
+  line-height: 1.35;
+}
+.home-restore-btn {
+  display: block;
+  width: 100%;
+  margin-top: 18px;
+  padding: 10px 14px;
+  border: 1px solid #4a4a6a;
+  border-radius: 6px;
+  background: transparent;
+  color: #9ab0d0;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 12px;
+  cursor: pointer;
+}
+.home-restore-btn:hover {
+  background: #1a1a3e;
+  color: #d4c5a0;
+  border-color: #6a6a8a;
+}
+.home-icon-btn {
+  font-size: 18px;
+  line-height: 1;
+  padding: 4px 8px;
+}
+
+/* Secret developer solutions cheat sheet. */
+.solutions-sheet-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 24px 16px;
+  overflow: auto;
+  background:
+    radial-gradient(ellipse at 15% 10%, #2a3548 0%, transparent 50%),
+    radial-gradient(ellipse at 90% 85%, #1a2838 0%, transparent 45%),
+    #12121e;
+}
+.solutions-sheet-card {
+  width: min(920px, 100%);
+  padding: 24px 24px 20px;
+  border: 1px solid #3a4a5e;
+  border-radius: 12px;
+  background: rgba(12, 14, 24, 0.97);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.5);
+}
+.solutions-sheet-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.solutions-sheet-title {
+  color: #e8d8b0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 28px;
+  font-weight: 400;
+  letter-spacing: 0.03em;
+}
+.solutions-sheet-subtitle {
+  margin-top: 4px;
+  color: #8aa0b8;
+  font-size: 13px;
+}
+.solutions-sheet-body {
+  max-height: calc(100vh - 160px);
+  overflow: auto;
+  margin: 0;
+  padding: 14px 16px;
+  border: 1px solid #2a3a4e;
+  border-radius: 8px;
+  background: #0a0c14;
+  color: #c8d8e8;
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 12px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* Full-page turret reference (opened from Shield Defense). */
+.turret-guide-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 28px 20px;
+  overflow: auto;
+  background:
+    radial-gradient(ellipse at 20% 10%, #2a2a48 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 90%, #1a2a38 0%, transparent 45%),
+    #1a1a2e;
+}
+.turret-guide-card {
+  width: min(820px, 100%);
+  padding: 28px 28px 24px;
+  border: 1px solid #3a3a5e;
+  border-radius: 12px;
+  background: rgba(15, 15, 30, 0.96);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+}
+.turret-guide-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+.turret-guide-title {
+  color: #e8d8b0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 32px;
+  font-weight: 400;
+  letter-spacing: 0.03em;
+}
+.turret-guide-subtitle {
+  color: #9ab0d0;
+  font-size: 14px;
+  line-height: 1.4;
+  margin-bottom: 20px;
+}
+.turret-guide-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.turret-entry {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 14px;
+  border: 1px solid #3a3a5e;
+  border-radius: 8px;
+  background: #141428;
+}
+.turret-entry-visual {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 120px;
+  height: 80px;
+  border-radius: 6px;
+  background: #0a0a14;
+}
+.turret-preview {
+  display: block;
+}
+.turret-entry-copy {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.turret-entry-name {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 18px;
+  color: #e8d8b0;
+}
+.turret-entry-shot {
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 11px;
+}
+.turret-entry-desc {
+  color: #9ab0d0;
+  font-size: 13px;
+  line-height: 1.4;
+}
+@media (max-width: 560px) {
+  .turret-entry {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+.how-to-play-card {
+  width: min(640px, 100%);
+}
+.how-to-play-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.how-to-play-step {
+  padding: 12px 14px;
+  border: 1px solid #3a3a5e;
+  border-radius: 8px;
+  background: #141428;
+}
+.how-to-play-step-title {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 16px;
+  color: #e8d8b0;
+  margin-bottom: 4px;
+}
+.how-to-play-step-body {
+  color: #9ab0d0;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+/* Shield Defense HUD, compact bar pinned to the top-left of the canvas. */
+.game-hud {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 6px 8px;
+  border: 1px solid #3a3a5e;
+  border-radius: 6px;
+  background: rgba(15, 15, 30, 0.78);
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 11px;
+}
+.game-hud .icon-btn {
+  font-size: 11px;
+  padding: 3px 6px;
+}
+.game-hud .drawing-select {
+  font-size: 11px;
+  padding: 3px 6px;
+}
+.app.code-hidden .game-hud { left: 48px; }
+.game-hud-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.level-btns {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.game-scores {
+  color: #b8c8e8;
+  margin-left: 4px;
+  white-space: nowrap;
+}
+.game-progress {
+  color: #9ab0d0;
+  margin-left: 4px;
+  white-space: nowrap;
+}
+.turret-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+.turret-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border: 1px solid;
+  border-radius: 999px;
+  font-size: 10px;
+  line-height: 1.4;
+  background: rgba(10, 10, 20, 0.55);
+  white-space: nowrap;
+}
+.game-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 6px;
+  border-radius: 4px;
+  background: #1a1a34;
+  color: #d4c5a0;
+}
+.game-status.playing { color: #ffcb6b; }
+.game-status.won { background: #143322; color: #6be675; }
+.game-status.lost { background: #361820; color: #ff7a8a; }
+.game-status .next-level-btn {
+  flex-shrink: 0;
+  background: #1f6b3a;
+  border-color: #6be675;
+  color: #d8ffe0;
+  font-weight: 600;
+  padding: 5px 10px;
+}
+.game-status .next-level-btn:hover {
+  background: #278a4a;
+}
+.game-campaign-done {
+  flex-shrink: 0;
+  color: #c8e066;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+/* A centred square that fits the (possibly non-square) animation area. Give your
+   <canvas> this class, so that drawings aren't stretched. */
+.canvas {
+  width: min(100cqw, 100cqh);
+  height: min(100cqw, 100cqh);
+}
+
+/* Shape / speed controls, pinned to the bottom-right of the animation pane. */
+.slider-panel {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid #3a3a5e;
+  border-radius: 6px;
+  background: rgba(15, 15, 30, 0.92);
+  min-width: 220px;
+}
+.playback-btns {
+  display: flex;
+  gap: 8px;
+}
+.controls-toggle {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  z-index: 10;
+}
+.drawing-select-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.drawing-select {
+  flex: 1;
+  min-width: 0;
+  padding: 5px 8px;
+  border: 1px solid #4a4a8a;
+  border-radius: 4px;
+  background: #2a2a4a;
+  color: #d4c5a0;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 12px;
+}
+.new-name-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+}
+.new-name-input {
+  flex: 1;
+  min-width: 8em;
+  padding: 5px 8px;
+  border: 1px solid #4a4a8a;
+  border-radius: 4px;
+  background: #1a1a3e;
+  color: #d4c5a0;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 12px;
+}
+.new-name-input:focus {
+  outline: 1px solid #8a8aca;
+}
+.slider-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+}
+.slider-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #d4c5a0;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 12px;
+  cursor: pointer;
+}
+.slider-row .slider-label {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+  min-width: 7.5em;
+}
+.slider-stack .slider-row .slider-label {
+  min-width: 13em;
+}
+.slider-row input[type="range"] {
+  flex: 1;
+  min-width: 0;
+  accent-color: #8a8aca;
+}
+.shape-number {
+  width: 3.4em;
+  padding: 2px 4px;
+  border: 1px solid #4a4a8a;
+  border-radius: 4px;
+  background: #1a1a3e;
+  color: #e8d8b0;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 12px;
+  text-align: center;
+  cursor: text;
+}
+.shape-number:hover:not(:disabled) {
+  border-color: #7a7aba;
+}
+.shape-number:focus {
+  outline: 1px solid #8a8aca;
+  border-color: #8a8aca;
+}
+.shape-number:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+/* Hide spinner arrows so the field reads like a clickable number. */
+.shape-number::-webkit-outer-spin-button,
+.shape-number::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.shape-number[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+.slider-row.speed-reverse input[type="range"] {
+  accent-color: #e05555;
+}
+.slider-hint {
+  margin-left: 0.2em;
+  color: #9ab0d0;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 10px;
+  white-space: nowrap;
+}
+
